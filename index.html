@@ -148,14 +148,31 @@
     var lines = ["CBAM Readiness Check - answers", "Score: " + pct + "% (" + band + ")", ""];
     Q.forEach(function (q) { lines.push(q.text + " -> " + label(q, a[q.id])); });
     var body = lines.join("\n");
-    var href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("CBAM readiness check") + "&body=" + encodeURIComponent(body + "\n\nCompany name:\nContact name:\nWhat I would like help with:\n");
+    var full = body + "\n\nCompany name:\nContact name:\nWhat I would like help with:\n";
+    var subj = "CBAM readiness check";
+    var href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(full);
+    var gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(EMAIL) + "&su=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(full);
+    var outlook = "https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(EMAIL) + "&subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(full);
+    window.__cbamText = full;
 
     html += '<h2>Want help getting there?</h2>' +
       '<p>I help small exporters collect plant data, fill in the EU\'s official template and prepare an evidence file for their verifier. I do not verify or certify anything, and I cannot promise how a verifier will rule.</p>' +
-      '<p><a href="' + href + '"><button type="button">Email me my result</button></a></p>' +
-      '<p class="note">This opens your email app with your answers filled in. Nothing is sent until you press send.</p>';
+      '<p>Send me your result by any of these. Nothing is sent until you press send in your own email.</p>' +
+      '<p><a href="' + gmail + '" target="_blank" rel="noopener"><button type="button">Open in Gmail</button></a> ' +
+      '<a href="' + outlook + '" target="_blank" rel="noopener"><button type="button" class="secondary">Open in Outlook</button></a> ' +
+      '<a href="' + href + '"><button type="button" class="secondary">Use my email app</button></a> ' +
+      '<button type="button" class="secondary" id="copybtn">Copy my result</button></p>' +
+      '<p class="note" id="copymsg">Or email <strong>' + EMAIL + '</strong> yourself and paste the copied result.</p>';
 
     out.innerHTML = html; out.className = "";
+    var cb = document.getElementById("copybtn");
+    cb.addEventListener("click", function () {
+      var m = document.getElementById("copymsg");
+      function done(ok) { m.textContent = ok ? "Copied. Paste it into an email to " + EMAIL + "." : "Could not copy automatically. Please select and copy your answers, then email " + EMAIL + "."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.__cbamText).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
     out.scrollIntoView({ behavior: "smooth" });
   }
 })();
