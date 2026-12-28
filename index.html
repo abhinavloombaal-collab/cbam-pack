@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBAM Readiness Check for exporters</title>
+<meta name="description" content="A free 3-minute check of how ready your plant is to give EU buyers CBAM emissions data.">
+<style>
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --muted:#5d5d58; --card:#ffffff; --line:#d9d9d2; --accent:#1c5d46; --warn:#8a5a00; --bad:#9b2c2c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161715; --fg:#ecece6; --muted:#a5a59c; --card:#1f201d; --line:#34352f; --accent:#6bc4a0; --warn:#e0b25a; --bad:#e58a8a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 32px 0 8px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+  .hint { color: var(--muted); font-size: .92rem; margin: 0 0 8px; }
+  label.opt { display: block; padding: 7px 0; cursor: pointer; }
+  input[type=radio] { margin-right: 8px; accent-color: var(--accent); }
+  button { font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 11px 20px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color:#10201a; } }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .note { font-size: .88rem; color: var(--muted); }
+  .score { font-size: 2.2rem; font-weight: 700; margin: 0; }
+  .ok { color: var(--accent); } .mid { color: var(--warn); } .low { color: var(--bad); }
+  ul.gaps { padding-left: 20px; } ul.gaps li { margin: 6px 0; }
+  .hidden { display: none; }
+  footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; font-size: .88rem; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CBAM Readiness Check</h1>
+  <p class="lead">Is your plant ready to give EU buyers the emissions data they will ask for? Twelve questions, about three minutes. Your answers stay in your browser unless you choose to email them.</p>
+
+  <div class="card">
+    <p><strong>Why this matters.</strong> The EU's carbon border mechanism (CBAM) now applies to imports of iron and steel, aluminium, cement, fertilisers, electricity and hydrogen. EU importers use the EU's default emissions values unless the exporter provides emissions data that an accredited verifier has verified. Default values can raise the importer's cost, so buyers may press suppliers for real data.</p>
+    <p class="note">This check is a self-assessment, not legal advice and not a verification. Only an accredited verifier can verify emissions data.</p>
+  </div>
+
+  <form id="form" novalidate></form>
+
+  <p><button type="button" id="submit">Show my result</button></p>
+  <p class="note hidden" id="err">Please answer every question so the result is accurate.</p>
+
+  <section id="result" class="hidden" aria-live="polite"></section>
+
+  <footer>
+    <p>Run by Abhinav, an independent individual in India. This is not an EU body, not a verifier and not a law firm, and it has no affiliation with the European Commission. It offers data collection and preparation help only, and it does not verify, certify or guarantee any outcome.</p>
+    <p>Privacy: this page runs in your browser and stores nothing. If you click the email button, your answers go only to the address you send them to.</p>
+    <p>Contact: <a href="mailto:abhinav.cbam@gmail.com">abhinav.cbam@gmail.com</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var EMAIL = "abhinav.cbam@gmail.com";
+
+  // type "scored": yes=2, partly=1, no=0. type "info": not scored.
+  var Q = [
+    { id:"eu", type:"info", text:"Do you sell goods to the EU?", opts:[["direct","Yes, directly to EU buyers"],["supply","I supply another company that exports to the EU"],["no","No"]] },
+    { id:"goods", type:"info", text:"Which product type is it?", opts:[["steel","Iron or steel"],["alu","Aluminium"],["other","Cement, fertiliser, hydrogen or electricity"],["none","None of these"]] },
+    { id:"ask", type:"scored", text:"Has an EU buyer asked you for emissions data?", opts:[["yes","Yes, they have asked"],["soon","Not yet, but I expect it"],["no","No / I don't know"]], gap:"Ask your EU buyers whether they plan to use your data or EU default values. That tells you how urgent this is.", w:[2,1,0] },
+    { id:"fuel", type:"scored", text:"Do you measure fuel use (coal, gas, diesel and so on) at plant level?", opts:[["yes","Yes, measured and recorded"],["part","Partly, from bills only"],["no","No"]], gap:"Start recording fuel purchases and consumption by month for the plant, with invoices and meter or stock readings.", w:[2,1,0] },
+    { id:"elec", type:"scored", text:"Do you measure electricity use at plant level (meters and bills)?", opts:[["yes","Yes, meter readings and bills"],["part","Only bills"],["no","No"]], gap:"Collect meter readings and electricity bills, and note whether you generate or buy the power.", w:[2,1,0] },
+    { id:"split", type:"scored", text:"Can you separate energy use and output by product or production process?", opts:[["yes","Yes"],["part","Roughly"],["no","No, everything is mixed"]], gap:"Work out how fuel and electricity are split across the products you export and the ones you don't.", w:[2,1,0] },
+    { id:"route", type:"scored", text:"Do you know and document your production route (for example blast furnace, electric arc furnace, direct reduction, scrap melting, smelting)?", opts:[["yes","Yes, documented"],["part","I know it but it isn't written down"],["no","Not sure"]], gap:"Write down the production route and the main process steps for each exported product.", w:[2,1,0] },
+    { id:"prec", type:"scored", text:"Do you buy semi-finished inputs (precursors) and have emissions data from those suppliers?", opts:[["yes","Yes, I have it"],["part","I have asked, no answer yet"],["no","No / not applicable I think"]], gap:"List the main inputs you buy, such as slabs, billets or alumina, and ask each supplier for their emissions data.", w:[2,1,0] },
+    { id:"records", type:"scored", text:"Do you keep production logs, purchase invoices and sales records for the full year?", opts:[["yes","Yes, organised"],["part","Yes, but scattered"],["no","Not reliably"]], gap:"Gather the year's production logs, purchase invoices and sales records in one folder. Verifiers work from evidence.", w:[2,1,0] },
+    { id:"owner", type:"scored", text:"Does someone in your company own this task?", opts:[["yes","Yes"],["part","Someone is informally responsible"],["no","No"]], gap:"Name one person who owns CBAM data, even part-time.", w:[2,1,0] },
+    { id:"verifier", type:"scored", text:"Have you contacted an accredited CBAM verifier?", opts:[["yes","Yes"],["part","I'm looking for one"],["no","No / I didn't know I'd need one"]], gap:"The EU publishes a list of accredited CBAM verifiers on the Commission's CBAM verification page. Check it and ask about availability and timing.", w:[2,1,0] },
+    { id:"vol", type:"info", text:"Roughly how much do you export to the EU per year?", opts:[["s","Under 50 tonnes"],["m","50 to 1,000 tonnes"],["l","More than 1,000 tonnes"],["u","Not sure"]] }
+  ];
+
+  var form = document.getElementById("form");
+  Q.forEach(function (q, i) {
+    var f = document.createElement("fieldset");
+    f.className = "card";
+    var html = '<legend>' + (i + 1) + '. ' + q.text + '</legend>';
+    q.opts.forEach(function (o) {
+      html += '<label class="opt"><input type="radio" name="' + q.id + '" value="' + o[0] + '"> ' + o[1] + '</label>';
+    });
+    f.innerHTML = html;
+    form.appendChild(f);
+  });
+
+  function val(id) {
+    var el = form.querySelector('input[name="' + id + '"]:checked');
+    return el ? el.value : null;
+  }
+  function label(q, v) {
+    for (var i = 0; i < q.opts.length; i++) if (q.opts[i][0] === v) return q.opts[i][1];
+    return "";
+  }
+
+  document.getElementById("submit").addEventListener("click", function () {
+    var answers = {}, missing = false;
+    Q.forEach(function (q) { var v = val(q.id); if (v === null) missing = true; answers[q.id] = v; });
+    document.getElementById("err").className = missing ? "note" : "note hidden";
+    if (missing) return;
+    show(answers);
+  });
+
+  function show(a) {
+    var out = document.getElementById("result");
+    var html = "";
+
+    if (a.eu === "no" || a.goods === "none") {
+      html = '<div class="card"><h2>CBAM probably does not apply to you today</h2>' +
+        '<p>You told us you don\'t sell the covered goods to the EU, or not at all. The EU has proposed extending the scheme to more products, so keep an eye on it. This is a self-assessment, not legal advice.</p></div>';
+      out.innerHTML = html; out.className = ""; return;
+    }
+
+    var got = 0, max = 0, gaps = [];
+    Q.forEach(function (q) {
+      if (q.type !== "scored") return;
+      var idx = 0;
+      for (var i = 0; i < q.opts.length; i++) if (q.opts[i][0] === a[q.id]) idx = i;
+      var pts = q.w[idx];
+      got += pts; max += 2;
+      if (pts < 2) gaps.push(q.gap);
+    });
+    var pct = Math.round(100 * got / max);
+    var band, cls, msg;
+    if (pct >= 75) { band = "Mostly ready"; cls = "ok"; msg = "You have most of the data foundations. The main job is organising evidence and filling the EU template correctly."; }
+    else if (pct >= 40) { band = "Partly ready"; cls = "mid"; msg = "You have some of what is needed, with clear gaps to close before a verifier could work from your records."; }
+    else { band = "Not ready yet"; cls = "low"; msg = "Most of the plant-level data a verifier would look for is not in place yet. The good news is that you can start collecting it now."; }
+
+    html += '<div class="card"><p class="score ' + cls + '">' + pct + '% &middot; ' + band + '</p><p>' + msg + '</p></div>';
+
+    if (a.vol === "s") {
+      html += '<div class="card"><p class="note">You said you export under 50 tonnes a year. EU importers below an annual 50-tonne threshold are exempt, but larger exporters in your supply chain may still ask you for data. Ask your buyers.</p></div>';
+    }
+
+    if (gaps.length) {
+      html += '<h2>What to work on</h2><ul class="gaps">';
+      gaps.forEach(function (g) { html += '<li>' + g + '</li>'; });
+      html += '</ul>';
+    }
+
+    var lines = ["CBAM Readiness Check - answers", "Score: " + pct + "% (" + band + ")", ""];
+    Q.forEach(function (q) { lines.push(q.text + " -> " + label(q, a[q.id])); });
+    var body = lines.join("\n");
+    var href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("CBAM readiness check") + "&body=" + encodeURIComponent(body + "\n\nCompany name:\nContact name:\nWhat I would like help with:\n");
+
+    html += '<h2>Want help getting there?</h2>' +
+      '<p>I help small exporters collect plant data, fill in the EU\'s official template and prepare an evidence file for their verifier. I do not verify or certify anything, and I cannot promise how a verifier will rule.</p>' +
+      '<p><a href="' + href + '"><button type="button">Email me my result</button></a></p>' +
+      '<p class="note">This opens your email app with your answers filled in. Nothing is sent until you press send.</p>';
+
+    out.innerHTML = html; out.className = "";
+    out.scrollIntoView({ behavior: "smooth" });
+  }
+})();
+</script>
+</body>
+</html>

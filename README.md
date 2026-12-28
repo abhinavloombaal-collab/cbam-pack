@@ -1,13 +1,17 @@
 # cbam-pack
 
-Working name: Brand TBD.
+A free CBAM Readiness Check for small exporters, plus the working documents for a data-preparation service.
 
-Goal: help small Indian exporters of CBAM-covered goods (steel, aluminium and similar) prepare their embedded-emissions data for EU buyers.
+Contact for enquiries: abhinav.cbam@gmail.com
 
-Planned parts:
-1. `calculator/` - embedded-emissions calculator that follows the EU method and produces a data pack.
-2. `leads/` - lead list of small exporters and suppliers in large exporters' supply chains.
-3. `site/` - one-page site, free on GitHub Pages.
-4. `outreach/` - short message templates.
+## Contents
+- `index.html` - the readiness questionnaire (single static page, no tracking).
+- `docs/client-agreement-draft.md` - draft agreement. Must be reviewed by a lawyer or chartered accountant before use.
+- `docs/intake-checklist.md` - what to collect from a client.
+- `outreach/templates.md` - message drafts. Nothing is sent without approval.
 
-Status: setup only. Nothing here is verified or legal advice. Verification of emissions data must be done by an EU-accredited verifier.
+## Publishing the page for free
+In the repository on GitHub: Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/ (root)`.
+
+## Limits
+This project does not verify, certify or give legal advice. Only an accredited verifier can verify CBAM emissions data. Facts on the page should be re-checked against the European Commission's CBAM pages before use.
